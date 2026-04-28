@@ -9,7 +9,7 @@ public class MemFs {
     }
 
     public void mkdir(String absPath) {
-        if ("/".equals(absPath)) {
+        if (!PathUtil.isValidAbsolutePath(absPath) || "/".equals(absPath)) {
             return;
         }
 
@@ -24,13 +24,15 @@ public class MemFs {
         }
 
         Node existing = parent.getChild(name);
-        if (existing == null) {
-            parent.putChild(new DirectoryNode(name));
+        if (existing instanceof DirectoryNode) {
+            return;
         }
+
+        parent.putChild(new DirectoryNode(name));
     }
 
     public void touch(String absPath, long size) {
-        if ("/".equals(absPath)) {
+        if (!PathUtil.isValidAbsolutePath(absPath) || "/".equals(absPath)) {
             return;
         }
 
@@ -44,23 +46,20 @@ public class MemFs {
             return;
         }
 
-        Node existing = parent.getChild(name);
-        if (existing instanceof FileNode) {
-            ((FileNode) existing).setSize(size);
-        } else if (existing == null) {
-            parent.putChild(new FileNode(name, size));
-        }
-        // 若同名目录已存在，这里选择忽略
+        parent.putChild(new FileNode(name, size));
     }
 
     public List<String> ls(String absPath) {
-        Node node = resolve(absPath);
-        List<String> result = new ArrayList<>();
-
-        if (node == null) {
-            return result;
+        if (!PathUtil.isValidAbsolutePath(absPath)) {
+            return null;
         }
 
+        Node node = resolve(absPath);
+        if (node == null) {
+            return null;
+        }
+
+        List<String> result = new ArrayList<>();
         if (!node.isDirectory()) {
             result.add(node.getName());
             return result;
@@ -71,13 +70,20 @@ public class MemFs {
         return result;
     }
 
-    public long info(String absPath) {
+    public Long info(String absPath) {
+        if (!PathUtil.isValidAbsolutePath(absPath)) {
+            return null;
+        }
+
         Node node = resolve(absPath);
-        return node == null ? 0L : node.getSize();
+        if (node == null) {
+            return null;
+        }
+        return node.getSize();
     }
 
     private Node resolve(String absPath) {
-        if (absPath == null || absPath.isEmpty()) {
+        if (!PathUtil.isValidAbsolutePath(absPath)) {
             return null;
         }
 
@@ -97,10 +103,15 @@ public class MemFs {
                 return null;
             }
         }
+
         return current;
     }
 
     private DirectoryNode resolveParent(String absPath) {
+        if (!PathUtil.isValidAbsolutePath(absPath) || "/".equals(absPath)) {
+            return null;
+        }
+
         String parentPath = PathUtil.getParentPath(absPath);
         Node parent = resolve(parentPath);
         if (parent instanceof DirectoryNode) {

@@ -15,21 +15,33 @@ public class CommandParser {
                     return null;
                 }
                 return new Command(Command.Type.MKDIR, parts[1]);
+
             case "TOUCH":
                 if (parts.length != 3) {
                     return null;
                 }
-                return new Command(Command.Type.TOUCH, parts[1], Long.parseLong(parts[2]));
+                try {
+                    long size = Long.parseLong(parts[2]);
+                    if (size < 0) {
+                        return null;
+                    }
+                    return new Command(Command.Type.TOUCH, parts[1], size);
+                } catch (NumberFormatException e) {
+                    return null;
+                }
+
             case "LS":
                 if (parts.length != 2) {
                     return null;
                 }
                 return new Command(Command.Type.LS, parts[1]);
+
             case "INFO":
                 if (parts.length != 2) {
                     return null;
                 }
                 return new Command(Command.Type.INFO, parts[1]);
+
             default:
                 return null;
         }

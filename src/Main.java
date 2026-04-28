@@ -29,12 +29,17 @@ public class Main {
                     break;
                 case LS:
                     List<String> result = memFs.ls(command.getPath());
-                    for (String name : result) {
-                        System.out.println(name);
+                    if (result != null) {
+                        for (String name : result) {
+                            System.out.println(name);
+                        }
                     }
                     break;
                 case INFO:
-                    System.out.println(memFs.info(command.getPath()));
+                    Long size = memFs.info(command.getPath());
+                    if (size != null) {
+                        System.out.println(size);
+                    }
                     break;
                 default:
                     break;
