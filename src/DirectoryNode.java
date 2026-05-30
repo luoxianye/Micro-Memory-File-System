@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -41,6 +42,18 @@ public class DirectoryNode implements Node {
 
     public boolean hasChild(String childName) {
         return children.containsKey(childName);
+    }
+
+    public void removeChild(String childName) {
+        children.remove(childName);
+    }
+
+    public boolean isEmpty() {
+        return children.isEmpty();
+    }
+
+    public Collection<Node> listChildren() {
+        return children.values();
     }
 
     public List<String> listChildrenNames() {

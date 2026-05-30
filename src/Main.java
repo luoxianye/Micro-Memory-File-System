@@ -41,6 +41,20 @@ public class Main {
                         System.out.println(size);
                     }
                     break;
+                case FIND:
+                    List<String> found = memFs.find(command.getPath(), command.getArg());
+                    if (found != null) {
+                        for (String name : found) {
+                            System.out.println(name);
+                        }
+                    }
+                    break;
+                case RM:
+                    memFs.rm(command.getPath());
+                    break;
+                case LINK:
+                    memFs.link(command.getPath(), command.getArg());
+                    break;
                 default:
                     break;
             }

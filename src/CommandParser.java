@@ -42,6 +42,24 @@ public class CommandParser {
                 }
                 return new Command(Command.Type.INFO, parts[1]);
 
+            case "FIND":
+                if (parts.length != 3) {
+                    return null;
+                }
+                return new Command(Command.Type.FIND, parts[1], parts[2]);
+
+            case "RM":
+                if (parts.length != 2) {
+                    return null;
+                }
+                return new Command(Command.Type.RM, parts[1]);
+
+            case "LINK":
+                if (parts.length != 3) {
+                    return null;
+                }
+                return new Command(Command.Type.LINK, parts[1], parts[2]);
+
             default:
                 return null;
         }
